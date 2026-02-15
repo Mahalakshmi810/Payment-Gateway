@@ -1,0 +1,128 @@
+<div class="payment-container">
+  <div class="payment-card">
+    <!-- Header -->
+    <div class="payment-header">
+      <h2><i class="fas fa-lock"></i> Secure Payment Gateway</h2>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="order-summary">
+      <h3>Order Summary</h3>
+      <p><strong>Order ID:</strong> {{orderId}}</p>
+      <p><strong>Customer:</strong> {{customerName}}</p>
+      
+      <div class="items-list" *ngIf="items.length > 0">
+        <h4>Items in your order:</h4>
+        <div class="item-row" *ngFor="let item of items">
+          <div class="item-info">
+            <span class="item-name">{{item.name}}</span>
+            <span class="item-quantity">x {{item.quantity}}</span>
+          </div>
+          <div class="item-price">${{(item.price * item.quantity).toFixed(2)}}</div>
+        </div>
+      </div>
+      
+      <div class="order-total">
+        <strong>Total Amount:</strong> 
+        <span class="total-amount">${{orderAmount.toFixed(2)}}</span>
+      </div>
+    </div>
+
+    <!-- Payment Methods -->
+    <div class="payment-methods">
+      <h3>Select Payment Method</h3>
+      <div class="method-buttons">
+        <button 
+          *ngFor="let method of paymentMethods" 
+          [class.active]="selectedMethod === method"
+          (click)="selectPaymentMethod(method)"
+          class="method-btn">
+          <i class="fas" 
+             [class.fa-credit-card]="method === 'card'"
+             [class.fa-mobile-alt]="method === 'upi'"
+             [class.fa-university]="method === 'netbanking'"></i>
+          {{method | uppercase}}
+        </button>
+      </div>
+    </div>
+
+    <!-- Payment Form -->
+    <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()" class="payment-form">
+      <!-- Card Payment -->
+      <div *ngIf="selectedMethod === 'card'" class="form-section">
+        <div class="form-group">
+          <label>Card Number</label>
+          <input type="text" formControlName="cardNumber" placeholder="1234 5678 9012 3456" maxlength="16">
+          <div *ngIf="paymentForm.get('cardNumber')?.touched && paymentForm.get('cardNumber')?.errors" class="error">
+            Valid 16-digit card number required
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>Expiry Month</label>
+            <input type="text" formControlName="expiryMonth" placeholder="MM" maxlength="2">
+          </div>
+          <div class="form-group">
+            <label>Expiry Year</label>
+            <input type="text" formControlName="expiryYear" placeholder="YYYY" maxlength="4">
+          </div>
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="password" formControlName="cvv" placeholder="123" maxlength="4">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Card Holder Name</label>
+          <input type="text" formControlName="cardHolder" placeholder="John Doe">
+        </div>
+      </div>
+
+      <!-- UPI Payment -->
+      <div *ngIf="selectedMethod === 'upi'" class="form-section">
+        <div class="form-group">
+          <label>UPI ID</label>
+          <input type="text" formControlName="upiId" placeholder="yourname@upi">
+          <p class="hint">Enter your UPI ID (e.g., john@okaxis)</p>
+        </div>
+      </div>
+
+      <!-- Net Banking -->
+      <div *ngIf="selectedMethod === 'netbanking'" class="form-section">
+        <div class="form-group">
+          <label>Select Bank</label>
+          <select formControlName="bank" class="bank-select">
+            <option value="">Choose your bank</option>
+            <option value="sbi">State Bank of India</option>
+            <option value="hdfc">HDFC Bank</option>
+            <option value="icici">ICICI Bank</option>
+            <option value="axis">Axis Bank</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn" [disabled]="isLoading || paymentForm.invalid">
+        <span *ngIf="!isLoading">
+          <i class="fas fa-lock"></i> Pay ${{orderAmount.toFixed(2)}}
+        </span>
+        <span *ngIf="isLoading">
+          <i class="fas fa-spinner fa-spin"></i> Processing...
+        </span>
+      </button>
+
+      <p class="security-note">
+        <i class="fas fa-shield-alt"></i> Your payment is secured with 256-bit SSL encryption
+      </p>
+    </form>
+
+    <!-- Demo Card Info -->
+    <div class="demo-info">
+      <h4><i class="fas fa-info-circle"></i> Demo Card Details</h4>
+      <p>Card: <strong>4111 1111 1111 1111</strong></p>
+      <p>Expiry: <strong>12/2025</strong> | CVV: <strong>123</strong></p>
+      <p>Use any future expiry date and 3-digit CVV</p>
+    </div>
+  </div>
+</div>
